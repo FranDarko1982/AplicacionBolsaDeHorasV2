@@ -1,0 +1,182 @@
+<section id="section-panel-admin" class="app-section" data-section="panel-admin">
+  <div class="control-panel control-panel--admin">
+    <header class="control-panel-header">
+      <h2>Panel de control</h2>
+      <p>Accede y revisa la información clave de campañas, usuarios y registros.</p>
+    </header>
+    <div class="admin-panel" aria-live="polite">
+      <div class="admin-panel-tabs-bar">
+        <div class="admin-panel-tabs" role="tablist" aria-label="Panel de control">
+          <button type="button" id="adminTabCampanias" class="admin-panel-tab is-active" data-admin-tab="campanias" role="tab" aria-selected="true" aria-controls="adminPanelCampanias">
+            Editar campañas
+          </button>
+          <button type="button" id="adminTabUsuarios" class="admin-panel-tab" data-admin-tab="usuarios" role="tab" aria-selected="false" aria-controls="adminPanelUsuarios">
+            Editar usuarios
+          </button>
+          <button type="button" id="adminTabAdmin" class="admin-panel-tab" data-admin-tab="admin" role="tab" aria-selected="false" aria-controls="adminPanelAdmin">
+            Editar admin
+          </button>
+          <button type="button" id="adminTabLogs" class="admin-panel-tab" data-admin-tab="logs" role="tab" aria-selected="false" aria-controls="adminPanelLogs">
+            Logs
+          </button>
+        </div>
+        <div class="admin-panel-downloads" role="group" aria-label="Descargar disponibilidades">
+          <button type="button" id="downloadHorasTrabajarBtn" class="admin-panel-download-btn" data-horas-download="trabajar">
+            Descargar horas trabajar
+          </button>
+          <button type="button" id="downloadHorasLibrarBtn" class="admin-panel-download-btn" data-horas-download="librar">
+            Descargar horas librar
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-panel-panels">
+        <section id="adminPanelCampanias" class="admin-panel-content is-active" data-admin-panel="campanias" role="tabpanel" aria-labelledby="adminTabCampanias">
+          <div class="admin-panel-filters">
+            <label class="admin-panel-filter">
+              <span>Campaña</span>
+              <select id="adminCampaniasFilter">
+                <option value="">Todas</option>
+              </select>
+            </label>
+            <label class="admin-panel-filter">
+              <span>CECO</span>
+              <select id="adminCampaniasCecoFilter">
+                <option value="">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="admin-panel-table-wrapper">
+            <div class="table-wrapper">
+              <table class="dashboard-table admin-panel-table">
+                <thead id="adminCampaniasHead"></thead>
+                <tbody id="adminCampaniasBody">
+                  <tr class="table-placeholder">
+                    <td>Cargando datos…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer-actions admin-table-footer">
+              <button type="button" id="adminCampaniasDeleteSelected" class="btn btn-danger" disabled>Eliminar seleccionados</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="adminPanelUsuarios" class="admin-panel-content" data-admin-panel="usuarios" role="tabpanel" aria-labelledby="adminTabUsuarios" hidden>
+          <div class="admin-panel-filters">
+            <label class="admin-panel-filter">
+              <span>Campaña</span>
+              <select id="adminUsuariosCampaniaFilter">
+                <option value="">Todas</option>
+              </select>
+            </label>
+            <label class="admin-panel-filter">
+              <span>CECO</span>
+              <select id="adminUsuariosCecoFilter">
+                <option value="">Todos</option>
+              </select>
+            </label>
+            <label class="admin-panel-filter">
+              <span>Nº empleado</span>
+              <input type="text" id="adminUsuariosNumeroFilter" placeholder="E00000000" autocomplete="off">
+            </label>
+            <label class="admin-panel-filter">
+              <span>Correo</span>
+              <input type="text" id="adminUsuariosCorreoFilter" placeholder="correo@empresa.com" autocomplete="off">
+            </label>
+          </div>
+          <div class="admin-panel-table-wrapper">
+            <div class="table-wrapper">
+              <table class="dashboard-table admin-panel-table">
+                <thead id="adminUsuariosHead"></thead>
+                <tbody id="adminUsuariosBody">
+                  <tr class="table-placeholder">
+                    <td>Cargando datos…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer-actions admin-table-footer">
+              <button type="button" id="adminUsuariosDeleteSelected" class="btn btn-danger" disabled>Eliminar seleccionados</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="adminPanelAdmin" class="admin-panel-content" data-admin-panel="admin" role="tabpanel" aria-labelledby="adminTabAdmin" hidden>
+          <p class="admin-panel-note">Lista de usuarios con permisos de administrador para la aplicación.</p>
+          <div class="admin-panel-table-wrapper">
+            <div class="table-wrapper">
+              <table class="dashboard-table admin-panel-table">
+                <thead id="adminAdminHead"></thead>
+                <tbody id="adminAdminBody">
+                  <tr class="table-placeholder">
+                    <td>Cargando datos…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer-actions admin-table-footer">
+              <button type="button" id="adminAdminDeleteSelected" class="btn btn-danger" disabled>Eliminar seleccionados</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="adminPanelLogs" class="admin-panel-content" data-admin-panel="logs" role="tabpanel" aria-labelledby="adminTabLogs" hidden>
+          <p class="admin-panel-note" data-admin-note="logs">Mostrando los 20 eventos más recientes.</p>
+          <div class="admin-panel-filters">
+            <div class="table-controls-actions">
+              <button type="button" id="downloadLogsCsv" class="btn btn-secondary">Descargar CSV</button>
+            </div>
+          </div>
+          <div class="admin-panel-table-wrapper">
+            <div class="table-wrapper">
+              <table class="dashboard-table admin-panel-table">
+                <thead id="adminLogsHead"></thead>
+                <tbody id="adminLogsBody">
+                  <tr class="table-placeholder">
+                    <td>Cargando datos…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="adminEditOverlay" class="modal-overlay" hidden>
+  <div id="adminEditModal" role="dialog" aria-modal="true" aria-labelledby="adminEditTitle">
+    <button type="button" id="adminEditClose" class="modal-close" aria-label="Cerrar">×</button>
+    <div class="modal-header">
+      <h3 id="adminEditTitle">Editar registro</h3>
+    </div>
+    <p id="adminEditSubtitle">Actualiza los campos del registro seleccionado y guarda los cambios.</p>
+    <form id="adminEditForm" autocomplete="off">
+      <div id="adminEditFields" class="modal-form-grid"></div>
+      <div id="adminEditError" role="alert" hidden></div>
+      <div class="modal-actions">
+        <button type="submit" id="adminEditSave" class="btn btn-primary">Guardar cambios</button>
+        <button type="button" id="adminEditCancel" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="adminDeleteConfirmOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="adminDeleteConfirmModal" class="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="adminDeleteConfirmTitle">
+    <div class="modal-confirm-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M9 3h6l1 1h5v2H3V4h5l1-1zm-3 6h12l-1.1 11.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 9zm3 2v9h2v-9H9zm4 0v9h2v-9h-2z"/>
+      </svg>
+    </div>
+    <h3 id="adminDeleteConfirmTitle" class="modal-confirm-title">Eliminar registros</h3>
+    <p id="adminDeleteConfirmMessage" class="modal-confirm-message">¿Seguro que quieres eliminar los registros seleccionados?</p>
+    <div class="modal-confirm-actions">
+      <button type="button" id="adminDeleteConfirmCancel" class="btn btn-secondary">Cancelar</button>
+      <button type="button" id="adminDeleteConfirmAccept" class="btn btn-danger">Eliminar</button>
+    </div>
+  </div>
+</div>

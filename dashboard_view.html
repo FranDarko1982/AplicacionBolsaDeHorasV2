@@ -1,0 +1,99 @@
+<section id="section-inicio" class="app-section is-active" data-section="inicio">
+  <div class="dashboard">
+    <div id="dashboardLoading" class="dashboard-loading" role="status" aria-live="polite" hidden>
+      <div class="dashboard-loading-content">
+        <span class="dashboard-loading-spinner" aria-hidden="true"></span>
+        <span class="dashboard-loading-text">Cargando datos…</span>
+      </div>
+    </div>
+    <header class="dashboard-header">
+      <div class="dashboard-welcome">
+        <h2 id="dashboardWelcomeTitle">Bienvenido/a</h2>
+        <p>Este es tu resumen.</p>
+      </div>
+      <div class="dashboard-meta" id="dashboardMeta" hidden>
+        <span class="meta-label">Actualizado:</span>
+        <time id="dashboardLastUpdated">--</time>
+      </div>
+    </header>
+
+    <div class="dashboard-metrics">
+      <article class="metric-card" data-metric="horas-trabajar">
+        <span class="metric-label">Total horas solicitadas trabajar</span>
+        <span class="metric-value" id="metricHorasTrabajar">0</span>
+        <span class="metric-helper">acumuladas</span>
+      </article>
+      <article class="metric-card" data-metric="horas-librar">
+        <span class="metric-label">Total horas solicitadas librar</span>
+        <span class="metric-value" id="metricHorasLibrar">0</span>
+        <span class="metric-helper">acumuladas</span>
+      </article>
+      <article class="metric-card" data-metric="saldo">
+        <span class="metric-label">Saldo</span>
+        <span class="metric-value" id="metricSaldo">0</span>
+        <span class="metric-helper">librar – trabajar</span>
+      </article>
+      <article class="metric-card" data-metric="horas-complementarias-pendientes">
+        <span class="metric-label">Horas remuneradas pendientes</span>
+        <span class="metric-value" id="metricHorasComplementariasPendientes">0</span>
+        <span class="metric-helper">extras o complementarias</span>
+      </article>
+      <article class="metric-card" data-metric="horas-complementarias-aceptadas">
+        <span class="metric-label">Horas remuneradas aceptadas</span>
+        <span class="metric-value" id="metricHorasComplementariasAceptadas">0</span>
+        <span class="metric-helper">extras o complementarias aceptadas</span>
+      </article>
+      <article class="metric-card" data-metric="horas-complementarias-total">
+        <span class="metric-label">Total horas remuneradas</span>
+        <span class="metric-value" id="metricHorasComplementariasTotal">0</span>
+        <span class="metric-helper">todas las remuneradas</span>
+      </article>
+      <article class="metric-card" data-metric="total-solicitudes">
+        <span class="metric-label">Total solicitudes</span>
+        <span class="metric-value" id="metricTotalSolicitudes">0</span>
+        <span class="metric-helper">todas tus solicitudes</span>
+      </article>
+    </div>
+
+    <div class="dashboard-panels">
+      <section class="panel" aria-labelledby="panelUpcomingTitle">
+        <div class="panel-head">
+          <div>
+            <h3 id="panelUpcomingTitle">Próximas solicitudes</h3>
+            <span class="panel-subtitle">Las 5 próximas solicitudes</span>
+          </div>
+        </div>
+        <div class="panel-body table-wrapper">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Campaña</th>
+                <th>Nº empleado</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardUpcomingBody">
+              <tr class="table-placeholder">
+                <td colspan="4">No hay solicitudes próximas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="panelChartTitle">
+        <div class="panel-head">
+          <div>
+            <h3 id="panelChartTitle">Estadísticas de solicitudes</h3>
+            <span class="panel-subtitle">Horas solicitadas (últimos 6 meses)</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <canvas id="dashboardSolicitudesChart" height="260" role="img" aria-label="Solicitudes mensuales"></canvas>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

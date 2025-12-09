@@ -1,0 +1,219 @@
+<section id="section-ayuda" class="app-section" data-section="ayuda">
+  <div class="help-wrapper">
+    <div class="help-card">
+      <header class="help-header">
+        <h2>Manual de Uso</h2>
+        <p>Encuentra toda la información para gestionar la Bolsa de Horas de forma eficiente.</p>
+      </header>
+
+      <div class="admin-panel-tabs" role="tablist" aria-label="Manual de uso">
+        <button type="button" id="ayudaTabUsuario" class="admin-panel-tab is-active" data-ayuda-tab="usuario" role="tab" aria-selected="true">
+          Guía de Usuario
+        </button>
+        <button type="button" id="ayudaTabGestor" class="admin-panel-tab" data-ayuda-tab="gestor" role="tab" aria-selected="false">
+          Guía de Gestor
+        </button>
+      </div>
+
+      <div class="admin-panel-panels">
+        <!-- Manual para Rol Usuario -->
+        <div id="manual-usuario" class="help-content is-active" data-ayuda-panel="usuario">
+          <h3>Guía para el Usuario</h3>
+          
+          <article class="help-article">
+            <h4>1. Inicio (Dashboard)</h4>
+            <p>Al acceder a la aplicación, verás un resumen general de tu actividad:</p>
+            <ul>
+              <li><strong>Métricas Principales:</strong> Consulta el total de tus solicitudes, las horas acumuladas para trabajar o librar, el saldo de horas y más.</li>
+              <li><strong>Próximas Solicitudes:</strong> Una tabla te mostrará tus 5 solicitudes futuras para que no pierdas detalle.</li>
+              <li><strong>Estadísticas:</strong> Un gráfico visualiza tu historial de horas solicitadas en los últimos 6 meses.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>2. Calendarios: Trabajar y Librar</h4>
+            <p>El corazón de la aplicación. Aquí puedes solicitar horas adicionales o días libres.</p>
+            <ul>
+              <li><strong>Selecciona una opción:</strong> Usa los botones <strong>Trabajar</strong> o <strong>Librar</strong> en el menú lateral. Si tu campaña lo permite, también podrás marcar la solicitud como <strong>Remunerada</strong> (hora complementaria) para recibir pago por el tramo asignado.</li>
+              <li><strong>Visualiza tu campaña:</strong> En el selector, verás la campaña que tienes asignada para hacer la solicitud.</li>
+              <li><strong>Consulta la disponibilidad:</strong> El calendario mostrará los tramos horarios disponibles para la campaña establecida.</li>
+              <li><strong>Realiza una solicitud:</strong> Haz clic en un tramo horario que te interese. Se abrirá una ventana para que confirmes los detalles y envíes tu petición.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>3. Mis Solicitudes</h4>
+            <p>Gestiona y consulta el historial de todas tus solicitudes desde un único lugar.</p>
+            <ul>
+              <li><strong>Visualización:</strong> Accede a una tabla con todas tus solicitudes, tanto pasadas como futuras.</li>
+              <li><strong>Filtrado y Búsqueda:</strong> Utiliza los filtros por fecha, tipo de solicitud o ID para encontrar rápidamente lo que buscas.</li>
+              <li><strong>Cancelar una solicitud:</strong> Puedes cancelar una solicitud pendiente haciendo clic en el botón de la papelera. Recuerda que solo puedes cancelar siempre que tu solicitud esté en estado Vigente.</li>
+              <li><strong>Exportar:</strong> Descarga un archivo CSV con los datos de tus solicitudes filtradas.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>4. Notificaciones</h4>
+            <p>Recibe notificaciones por correo electrónico para estar siempre al día. Siempre que realices una solicitud recibirás un aviso por correo con los datos de la misma. Además, puedes configurar si deseas recibir otros avisos.</p>
+            <ul>
+              <li><strong>Nuevas Horas Disponibles:</strong> Si tienes la opción activada, cuando un responsable cargue nuevas horas para trabajar en una de tus campañas, recibirás un aviso por correo para que puedas solicitarlas cuanto antes.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Manual para Rol Gestor -->
+        <div id="manual-gestor" class="help-content" data-ayuda-panel="gestor" style="display: none;">
+          <h3>Guía para el Gestor</h3>
+          <p>Como gestor, tienes acceso a herramientas adicionales para la administración de la aplicación y los equipos.</p>
+
+          <article class="help-article">
+            <h4>1. Cargar Datos</h4>
+            <p>Esta sección te permite importar y eliminar datos masivamente para configurar la disponibilidad y los usuarios.</p>
+            <ul>
+              <li><strong>Cargar Horas (Trabajar/Librar):</strong> Sube archivos Excel (.xlsx) con los tramos horarios disponibles para cada campaña. Es fundamental para que los usuarios puedan solicitar horas.</li>
+              <li><strong>Eliminar Horas de Trabajar y Librar:</strong> Es posible eliminar horas de forma masiva (tanto para trabajar como para librar) mediante la carga de un archivo Excel (en la columna Acción debes poner "eliminar"). Esta función es ideal para corregir errores de carga o ajustar la disponibilidad de manera rápida y eficiente.</li>
+              <li><strong>Cargar Empleados:</strong> Importa la lista de empleados, asignando sus roles y campañas correspondientes para mantener la base de datos siempre actualizada. Los empleados se cargan de forma automática, esta acción es solo para editar sus campañas y roles de forma masiva.</li>
+              <li><strong>Plantillas:</strong> Descarga las plantillas modelo para asegurar que los archivos de importación tengan el formato correcto y evitar errores de carga.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>2. Panel de Control </h4>
+            <p>El centro de operaciones para gestionar varios aspectos de la aplicación.</p>
+            <ul>
+              <li><strong>Editar Campañas:</strong> Puedes añadir, modificar y establecer si una campaña usa horas complementarias. Puedes añadir tantas campañas como necesites para tu CECO.</li>
+              <li><strong>Editar Usuarios:</strong> Administra los perfiles de los usuarios. Puedes cambiar sus roles (por ejemplo, de usuario a gestor) o reasignarlos a otras campañas.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>3. Gestión Avanzada de Solicitudes</h4>
+            <p>En la sección <strong>Mis Solicitudes</strong>, tus permisos como gestor se amplían para supervisar a todo el equipo:</p>
+            <ul>
+              <li><strong>Visión Global:</strong> Puedes ver, filtrar y buscar las solicitudes de todos los usuarios, no solo las tuyas. Esto te da una visión completa de la operativa.</li>
+              <li><strong>Modificar y Eliminar Solicitudes:</strong> Tienes la capacidad de editar los detalles de una solicitud (fecha, horas, etc.) o eliminarla si es necesario, por ejemplo, en caso de error o cambio de planificación.</li>
+              <li><strong>Tramitar Solicitudes:</strong> Las solicitudes de horas complementarias requieren aprobación manual. Desde aquí puedes aceptarlas o denegarlas para que el proceso continúe.</li>
+            </ul>
+          </article>
+
+          <article class="help-article">
+            <h4>4. Pullers y Asignaciones múltiples</h4>
+            <p>Gestiona a los empleados marcados como pullers y su disponibilidad entre centros de coste.</p>
+            <ul>
+              <li><strong>Configurar Pullers:</strong> Marca a un empleado como puller para habilitar su uso en refuerzos temporales.</li>
+              <li><strong>Asignación Temporal a otros CECOs:</strong> Asigna un puller de manera temporal a otro centro de coste, definiendo campaña destino sin perder su vínculo original.</li>
+              <li><strong>Seguimiento:</strong> Visualiza y ajusta las asignaciones activas para evitar solapes y asegurar que cada CECO tenga el refuerzo necesario.</li>
+              <li><strong>Flexibilidad:</strong> Puedes asignar un empleado a varias campañas a la vez según necesidad. Además si es puller podrá tener campañas de los CECOS a los que esté asignados.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .help-content {
+    display: none;
+  }
+  .help-content.is-active {
+    display: block;
+  }
+  .help-article {
+    margin-top: 20px;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('[data-ayuda-tab]');
+    const panels = document.querySelectorAll('[data-ayuda-panel]');
+    const gestorTab = document.getElementById('ayudaTabGestor');
+    const gestorPanel = document.querySelector('[data-ayuda-panel="gestor"]');
+
+    function switchTab(targetTab) {
+      const targetPanelId = targetTab.dataset.ayudaTab;
+      
+      tabs.forEach(t => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+
+      targetTab.classList.add('is-active');
+      targetTab.setAttribute('aria-selected', 'true');
+
+      panels.forEach(p => {
+        p.classList.remove('is-active');
+        p.style.display = 'none';
+      });
+
+      const targetPanel = document.querySelector(`[data-ayuda-panel="${targetPanelId}"]`);
+      if (targetPanel) {
+        targetPanel.classList.add('is-active');
+        targetPanel.style.display = 'block';
+      }
+    }
+
+    function initializeTabs(userContext) {
+      console.log('Initializing help tabs with context:', userContext);
+      const role = userContext ? userContext.role : 'USUARIO';
+      const normalizedRole = String(role || '').trim().toUpperCase();
+      const isGestorOrAdmin = normalizedRole === 'GESTOR' || normalizedRole === 'ADMIN';
+
+      if (gestorTab) {
+        if (isGestorOrAdmin) {
+          console.log('User is GESTOR or ADMIN, showing Gestor tab.');
+          gestorTab.style.display = '';
+          if (gestorPanel) {
+            gestorPanel.style.display = '';
+            gestorPanel.setAttribute('aria-hidden', 'false');
+          }
+        } else {
+          console.log('User is not GESTOR or ADMIN, hiding Gestor tab and panel.');
+          gestorTab.style.display = 'none';
+          if (gestorPanel) {
+            gestorPanel.style.display = 'none';
+            gestorPanel.setAttribute('aria-hidden', 'true');
+          }
+        }
+      }
+
+      // Set up click listeners for tabs
+      tabs.forEach(tab => {
+        if (tab.style.display !== 'none') {
+          tab.addEventListener('click', () => switchTab(tab));
+        }
+      });
+
+      // Activate the first visible tab by default
+      const firstVisibleTab = document.querySelector('[data-ayuda-tab]:not([style*="display: none"])');
+      if (firstVisibleTab) {
+        switchTab(firstVisibleTab);
+      }
+    }
+
+    // Usa el contexto ya cargado si está disponible para evitar llamadas duplicadas
+    const cachedContext = window.appAccessContext;
+    if (cachedContext && cachedContext.role) {
+      initializeTabs(cachedContext);
+      return;
+    }
+
+    // Si no existe el contexto en cliente, pide al servidor sin registrar de nuevo el acceso
+    try {
+      google.script.run
+        .withSuccessHandler(initializeTabs)
+        .withFailureHandler(function(error) {
+          console.error('Failed to get user context:', error);
+          if (typeof logServerError === 'function') {
+            logServerError('getAccessContext', error, { source: 'ayuda' });
+          }
+          initializeTabs(null); // Fallback to default role
+        })
+        .getAccessContext({ skipAccessLog: true });
+    } catch (e) {
+      console.error('Error calling google.script.run:', e);
+      initializeTabs(null); // Fallback for environments where google.script.run is not available
+    }
+  });
+</script>

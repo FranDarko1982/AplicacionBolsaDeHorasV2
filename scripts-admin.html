@@ -1,0 +1,41 @@
+<script>
+  registerBolsaModule('admin', (ctx = {}) => {
+    const updateTabs = ctx.updateAdminPanelTabsForRole;
+    const maybeInit = ctx.maybeInitializeAdminPanel;
+    const loadData = ctx.loadAdminPanelData;
+    const getAccess = ctx.getAccessContext || (() => window.appAccessContext || {});
+
+    function handleAccessContextChange(context) {
+      const current = context || getAccess();
+      if (typeof updateTabs === 'function') {
+        updateTabs(current);
+      }
+      if (typeof maybeInit === 'function') {
+        maybeInit(current);
+      }
+    }
+
+    function handleSectionActivated(payload) {
+      if (!payload || payload.target !== 'panel-admin') return;
+      const current = getAccess();
+      if (typeof maybeInit === 'function') {
+        maybeInit(current);
+      }
+      if (typeof loadData === 'function') {
+        loadData({ force: false });
+      }
+    }
+
+    handleAccessContextChange(getAccess());
+
+    return {
+      onAccessContextChange: handleAccessContextChange,
+      onSectionActivated: handleSectionActivated,
+      refresh: () => {
+        if (typeof loadData === 'function') {
+          loadData({ force: true });
+        }
+      }
+    };
+  });
+</script>

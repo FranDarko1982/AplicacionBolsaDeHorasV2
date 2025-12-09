@@ -1,0 +1,682 @@
+<script>
+  registerBolsaModule('panel-control', () => {
+    const horasUploadConfigs = [
+      {
+        button: document.querySelector('.control-panel-btn--trabajar'),
+        input: document.getElementById('uploadHorasTrabajarInput'),
+        serverFunction: 'cargarHorasTrabajarDesdeExcel',
+        processingLabel: 'Importando...',
+        successTitle: 'Carga de horas - Trabajar'
+      },
+      {
+        button: document.querySelector('.control-panel-btn--librar'),
+        input: document.getElementById('uploadHorasLibrarInput'),
+        serverFunction: 'cargarHorasLibrarDesdeExcel',
+        processingLabel: 'Importando...',
+        successTitle: 'Carga de horas - Librar'
+      },
+      {
+        button: document.querySelector('.control-panel-btn--empleados'),
+        input: document.getElementById('uploadEmpleadosInput'),
+        serverFunction: 'cargarEmpleadosDesdeExcel',
+        processingLabel: 'Importando...',
+        successTitle: 'Carga de empleados'
+      }
+    ];
+
+    const uploadSuccessModal = {
+      overlay: document.getElementById('uploadSuccessOverlay'),
+      modal: document.getElementById('uploadSuccessModal'),
+      title: document.getElementById('uploadSuccessTitle'),
+      message: document.getElementById('uploadSuccessMessage'),
+      accept: document.getElementById('uploadSuccessAccept')
+    };
+
+    const plantillasUI = {
+      button: document.querySelector('.control-panel-btn--plantillas'),
+      overlay: document.getElementById('plantillasOverlay'),
+      modal: document.getElementById('plantillasModal'),
+      close: document.getElementById('plantillasClose'),
+      status: document.getElementById('plantillasStatus'),
+      list: document.getElementById('plantillasList'),
+      retry: document.getElementById('plantillasRetry')
+    };
+
+    const plantillasState = {
+      loading: false,
+      loaded: false,
+      items: [],
+      error: '',
+      trigger: null,
+      keydownHandler: null,
+      keydownAttached: false,
+      downloadingId: ''
+    };
+
+    const horasUploads = horasUploadConfigs
+      .map(setupHorasUpload)
+      .filter(Boolean);
+
+    setupPlantillasPanel();
+
+    function setupHorasUpload(config) {
+      if (!config || !config.button || !config.input || !config.serverFunction) {
+        return null;
+      }
+
+      const subtitleElement = config.button.querySelector('.control-panel-btn-subtitle');
+      const labelElement = subtitleElement || config.button.querySelector('.control-panel-btn-title');
+
+      const state = {
+        button: config.button,
+        input: config.input,
+        serverFunction: config.serverFunction,
+        processingLabel: config.processingLabel || 'Procesando...',
+        successTitle: config.successTitle || 'Importación completada',
+        labelElement,
+        originalLabel: labelElement ? labelElement.textContent : '',
+        originalContent: config.button.innerHTML,
+        uploading: false
+      };
+
+      state.button.addEventListener('click', () => {
+        if (state.uploading) return;
+        state.input.click();
+      });
+
+      state.input.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        startHorasUpload(state, file);
+      });
+
+      return state;
+    }
+
+    function startHorasUpload(state, file) {
+      if (!state || !file) return;
+
+      const allowedExtensions = /\.(xlsx|xls|csv)$/i;
+      if (!allowedExtensions.test(file.name || '')) {
+        alert('Formato de archivo no soportado. Usa un Excel o CSV.');
+        resetHorasUploadInput(state);
+        return;
+      }
+
+      if (typeof FileReader === 'undefined') {
+        alert('El navegador no soporta la lectura de archivos.');
+        resetHorasUploadInput(state);
+        return;
+      }
+
+      setHorasUploadState(state, true, state.processingLabel);
+      const reader = new FileReader();
+
+      reader.onload = (event) => {
+        const result = event && event.target ? event.target.result : null;
+        if (!result || typeof result !== 'string') {
+          setHorasUploadState(state, false);
+          alert('No se pudo leer el archivo seleccionado.');
+          resetHorasUploadInput(state);
+          return;
+        }
+
+        const base64Index = result.indexOf('base64,');
+        const base64Data = base64Index >= 0 ? result.substring(base64Index + 7) : '';
+        if (!base64Data) {
+          setHorasUploadState(state, false);
+          alert('No se pudo procesar el archivo seleccionado.');
+          resetHorasUploadInput(state);
+          return;
+        }
+
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          setHorasUploadState(state, false);
+          alert('Esta acción solo está disponible desde la aplicación publicada.');
+          resetHorasUploadInput(state);
+          return;
+        }
+
+        const uploadCall = google.script.run
+          .withSuccessHandler((response) => {
+            setHorasUploadState(state, false);
+            resetHorasUploadInput(state);
+            const rows = response && typeof response === 'object' && typeof response.importedRows === 'number'
+              ? response.importedRows
+              : null;
+            const serverMessage = response && typeof response === 'object' && typeof response.message === 'string'
+              ? response.message.trim()
+              : '';
+            const message = serverMessage || formatUploadSuccessMessage(rows);
+
+            showUploadSuccessModal({
+              title: state.successTitle,
+              message,
+              count: rows,
+              trigger: state.button
+            });
+          })
+          .withFailureHandler((error) => {
+            if (typeof logServerError === 'function') {
+              logServerError(state.serverFunction, error, {
+                fileName: file && file.name,
+                mimeType: file && file.type
+              });
+            }
+            setHorasUploadState(state, false);
+            resetHorasUploadInput(state);
+            const message = error && error.message ? error.message : String(error || 'Error desconocido');
+            alert(`Error al cargar el archivo: ${message}`);
+          });
+
+        if (typeof uploadCall[state.serverFunction] === 'function') {
+          uploadCall[state.serverFunction]({
+            fileName: file.name,
+            mimeType: file.type || '',
+            base64: base64Data
+          });
+        } else {
+          setHorasUploadState(state, false);
+          resetHorasUploadInput(state);
+          alert('No se encontró la acción remota para la importación.');
+        }
+      };
+
+      reader.onerror = () => {
+        setHorasUploadState(state, false);
+        alert('No se pudo leer el archivo seleccionado.');
+        resetHorasUploadInput(state);
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function setHorasUploadState(state, isUploading, label) {
+      if (!state || !state.button) return;
+
+      state.uploading = isUploading;
+      state.button.disabled = isUploading;
+
+      const targetLabel = state.labelElement;
+      const loadingText = label || 'Procesando...';
+
+      if (isUploading) {
+        if (targetLabel) {
+          if (typeof state.originalLabel === 'undefined' || state.originalLabel === null) {
+            state.originalLabel = targetLabel.textContent || '';
+          }
+          targetLabel.textContent = loadingText;
+        } else {
+          if (!state.originalContent) {
+            state.originalContent = state.button.innerHTML;
+          }
+          state.button.textContent = loadingText;
+        }
+        return;
+      }
+
+      if (targetLabel) {
+        targetLabel.textContent = typeof state.originalLabel === 'string' ? state.originalLabel : '';
+      } else if (state.originalContent) {
+        state.button.innerHTML = state.originalContent;
+      }
+    }
+
+    function resetHorasUploadInput(state) {
+      if (state && state.input) {
+        state.input.value = '';
+      }
+    }
+
+    function setupPlantillasPanel() {
+      const { button, overlay, close, retry, modal } = plantillasUI;
+      if (!button || !overlay || !modal) return;
+
+      button.addEventListener('click', () => {
+        plantillasState.trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        openPlantillasModal();
+      });
+
+      overlay.addEventListener('click', (event) => {
+        if (event && event.target === overlay) {
+          closePlantillasModal();
+        }
+      });
+
+      plantillasState.keydownHandler = (event) => {
+        if (!event) return;
+        if (event.key === 'Escape' || event.key === 'Esc') {
+          event.preventDefault();
+          closePlantillasModal();
+        }
+      };
+
+      if (close) {
+        close.addEventListener('click', closePlantillasModal);
+      }
+
+      if (retry) {
+        retry.addEventListener('click', () => fetchPlantillas(true));
+      }
+    }
+
+    function openPlantillasModal() {
+      const { overlay, modal, close } = plantillasUI;
+      if (!overlay || !modal) return;
+
+      overlay.hidden = false;
+      overlay.style.display = 'flex';
+      overlay.scrollTop = 0;
+
+      if (plantillasState.keydownHandler && !plantillasState.keydownAttached) {
+        document.addEventListener('keydown', plantillasState.keydownHandler, true);
+        plantillasState.keydownAttached = true;
+      }
+
+      renderPlantillasState();
+
+      if (!plantillasState.loaded && !plantillasState.loading) {
+        fetchPlantillas();
+      }
+
+      const focusTarget = close || modal;
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        requestAnimationFrame(() => focusTarget.focus());
+      }
+    }
+
+    function closePlantillasModal() {
+      const { overlay } = plantillasUI;
+      if (!overlay) return;
+
+      overlay.hidden = true;
+      overlay.style.display = 'none';
+
+      if (plantillasState.keydownHandler && plantillasState.keydownAttached) {
+        document.removeEventListener('keydown', plantillasState.keydownHandler, true);
+        plantillasState.keydownAttached = false;
+      }
+
+      const trigger = plantillasState.trigger;
+      plantillasState.trigger = null;
+
+      if (trigger && typeof trigger.focus === 'function') {
+        requestAnimationFrame(() => trigger.focus());
+      }
+    }
+
+    function fetchPlantillas(forceRefresh) {
+      if (plantillasState.loading) return;
+      if (plantillasState.loaded && !forceRefresh) return;
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        plantillasState.loaded = true;
+        plantillasState.loading = false;
+        plantillasState.error = 'Esta acción solo está disponible desde la versión publicada de la aplicación.';
+        renderPlantillasState();
+        return;
+      }
+
+      plantillasState.loading = true;
+      plantillasState.error = '';
+      renderPlantillasState();
+
+      google.script.run
+        .withSuccessHandler((response) => {
+          const files = response && Array.isArray(response.files) ? response.files : [];
+          plantillasState.items = files
+            .map(mapPlantillaItem)
+            .filter(Boolean);
+          plantillasState.loaded = true;
+          plantillasState.loading = false;
+          plantillasState.error = '';
+          renderPlantillasState();
+        })
+        .withFailureHandler((error) => {
+          if (typeof logServerError === 'function') {
+            logServerError('obtenerPlantillasExcel', error, null);
+          }
+          const message = error && error.message
+            ? String(error.message)
+            : 'No se pudieron recuperar las plantillas de Drive.';
+          plantillasState.loading = false;
+          plantillasState.loaded = false;
+          plantillasState.error = message;
+          renderPlantillasState();
+        })
+        .obtenerPlantillasExcel();
+    }
+
+    function renderPlantillasState() {
+      const { status, list, retry } = plantillasUI;
+      if (retry) {
+        retry.hidden = true;
+      }
+      setPlantillasStatus('', '');
+
+      if (list) {
+        list.innerHTML = '';
+      }
+
+      if (plantillasState.loading) {
+        setPlantillasStatus('Cargando archivos...', '');
+        return;
+      }
+
+      if (plantillasState.error) {
+        setPlantillasStatus(plantillasState.error, 'error');
+        if (retry) {
+          retry.hidden = false;
+        }
+        return;
+      }
+
+      if (!plantillasState.items.length) {
+        setPlantillasStatus('No hay plantillas disponibles actualmente.', 'empty');
+        return;
+      }
+
+      setPlantillasStatus('', '');
+
+      if (!list) {
+        return;
+      }
+
+      plantillasState.items.forEach((item) => {
+        const container = document.createElement('div');
+        container.className = 'plantillas-item';
+        container.setAttribute('role', 'listitem');
+
+        const icon = document.createElement('span');
+        icon.className = 'plantillas-item-icon';
+        icon.innerHTML = '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5a2 2 0 0 1 2-2h7.2L20 9.8V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z\"></path><path d=\"M13 3v5a2 2 0 0 0 2 2h5\"></path><path d=\"M8 13h8\"></path><path d=\"M8 17h5\"></path></svg>';
+
+        const info = document.createElement('div');
+        info.className = 'plantillas-item-info';
+
+        const title = document.createElement('p');
+        title.className = 'plantillas-item-title';
+        title.textContent = item.name || 'Plantilla';
+
+        const meta = document.createElement('div');
+        meta.className = 'plantillas-item-meta';
+        const metaText = formatPlantillaMeta(item);
+        if (metaText) {
+          meta.textContent = metaText;
+        }
+
+        info.appendChild(title);
+        if (metaText) {
+          info.appendChild(meta);
+        }
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'plantillas-item-link';
+        button.textContent = plantillasState.downloadingId === item.id ? 'Descargando...' : 'Descargar';
+        button.disabled = plantillasState.downloadingId === item.id;
+        button.setAttribute('aria-label', `Descargar plantilla ${item.name || ''}`.trim());
+        button.addEventListener('click', () => handlePlantillaDownload(item));
+
+        container.appendChild(icon);
+        container.appendChild(info);
+        container.appendChild(button);
+
+        list.appendChild(container);
+      });
+    }
+
+    function handlePlantillaDownload(item) {
+      if (!item || !item.id) return;
+      if (plantillasState.downloadingId) return;
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        alert('La descarga solo está disponible desde la aplicación publicada.');
+        return;
+      }
+
+      plantillasState.downloadingId = item.id;
+      renderPlantillasState();
+
+      google.script.run
+        .withSuccessHandler((response) => {
+          plantillasState.downloadingId = '';
+          renderPlantillasState();
+          if (!response || !response.base64) {
+            alert('No se pudo descargar la plantilla seleccionada.');
+            return;
+          }
+          triggerPlantillaDownload(response);
+        })
+        .withFailureHandler((error) => {
+          if (typeof logServerError === 'function') {
+            logServerError('descargarPlantillaExcel', error, { id: item.id });
+          }
+          plantillasState.downloadingId = '';
+          renderPlantillasState();
+          const message = error && error.message
+            ? String(error.message)
+            : 'No se pudo descargar la plantilla seleccionada.';
+          alert(message);
+        })
+        .descargarPlantillaExcel(item.id);
+    }
+
+    function triggerPlantillaDownload(payload) {
+      if (!payload || !payload.base64) return;
+      const fileName = typeof payload.fileName === 'string' && payload.fileName.trim()
+        ? payload.fileName.trim()
+        : 'plantilla.xlsx';
+      const mimeType = typeof payload.mimeType === 'string' && payload.mimeType
+        ? payload.mimeType
+        : 'application/octet-stream';
+      const byteArray = decodeBase64ToUint8Array(payload.base64);
+      if (!byteArray || !byteArray.length) {
+        alert('No se pudo preparar el archivo para la descarga.');
+        return;
+      }
+      const blob = new Blob([byteArray], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 0);
+    }
+
+    function decodeBase64ToUint8Array(base64) {
+      try {
+        const cleanBase64 = String(base64 || '').replace(/[\r\n\s]/g, '');
+        const binaryString = atob(cleanBase64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes;
+      } catch (error) {
+        console.error('Error decoding base64', error);
+        return new Uint8Array(0);
+      }
+    }
+
+    function setPlantillasStatus(message, variant) {
+      const { status } = plantillasUI;
+      if (!status) {
+        return;
+      }
+      status.textContent = message || '';
+      status.hidden = !message;
+      status.classList.remove('plantillas-status--error', 'plantillas-status--empty');
+      if (variant === 'error') {
+        status.classList.add('plantillas-status--error');
+      } else if (variant === 'empty') {
+        status.classList.add('plantillas-status--empty');
+      }
+    }
+
+    function mapPlantillaItem(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+      const url = typeof raw.url === 'string' ? raw.url : '';
+      const mimeType = typeof raw.mimeType === 'string' ? raw.mimeType : '';
+      const extension = typeof raw.extension === 'string' ? raw.extension.toLowerCase() : '';
+      const updatedAt = raw.updatedAt ? new Date(raw.updatedAt) : null;
+      const sizeBytes = Number(raw.sizeBytes);
+      return {
+        id: raw.id || '',
+        name: name || 'Archivo',
+        url,
+        mimeType,
+        extension,
+        updatedAt: updatedAt && Number.isFinite(updatedAt.getTime()) ? updatedAt : null,
+        sizeBytes: Number.isFinite(sizeBytes) ? sizeBytes : null,
+        typeLabel: typeof raw.typeLabel === 'string' && raw.typeLabel ? raw.typeLabel : resolvePlantillaTypeLabel(extension, mimeType)
+      };
+    }
+
+    function resolvePlantillaTypeLabel(extension, mimeType) {
+      const ext = (extension || '').replace(/^\./, '').toLowerCase();
+      if (ext === 'csv') return 'CSV';
+      if (ext === 'xls' || ext === 'xlsx' || ext === 'xlsm' || ext === 'xlsb') return 'Excel';
+      if (mimeType && mimeType.indexOf('spreadsheetml') !== -1) return 'Excel';
+      if (mimeType && mimeType.indexOf('csv') !== -1) return 'CSV';
+      return 'Archivo';
+    }
+
+    function formatPlantillaMeta(item) {
+      if (!item) return '';
+      const parts = [];
+      if (item.typeLabel) {
+        parts.push(item.typeLabel);
+      }
+      if (item.sizeBytes != null) {
+        const sizeLabel = formatBytes(item.sizeBytes);
+        if (sizeLabel) {
+          parts.push(sizeLabel);
+        }
+      }
+      if (item.updatedAt instanceof Date && Number.isFinite(item.updatedAt.getTime())) {
+        const formatter = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
+        parts.push(`Actualizado ${formatter.format(item.updatedAt)}`);
+      }
+      return parts.join(' · ');
+    }
+
+    function formatBytes(value) {
+      const size = Number(value);
+      if (!Number.isFinite(size) || size <= 0) return '';
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      let index = 0;
+      let current = size;
+      while (current >= 1024 && index < units.length - 1) {
+        current /= 1024;
+        index++;
+      }
+      return `${current % 1 === 0 ? current : current.toFixed(current >= 100 ? 0 : current >= 10 ? 1 : 2)} ${units[index]}`;
+    }
+
+    function showUploadSuccessModal(options = {}) {
+      const overlay = uploadSuccessModal.overlay;
+      const modal = uploadSuccessModal.modal;
+      const acceptButton = uploadSuccessModal.accept;
+
+      const resolvedTitle = options.title || 'Importación completada';
+      const resolvedMessage = options.message || formatUploadSuccessMessage(options.count);
+
+      if (uploadSuccessModal.title) {
+        uploadSuccessModal.title.textContent = resolvedTitle;
+      }
+      if (uploadSuccessModal.message) {
+        uploadSuccessModal.message.textContent = resolvedMessage;
+      }
+
+      if (!overlay || !acceptButton || !modal) {
+        alert(resolvedMessage);
+        return Promise.resolve();
+      }
+
+      return new Promise(resolve => {
+        const previouslyFocused = options.trigger instanceof HTMLElement
+          ? options.trigger
+          : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+        let settled = false;
+
+        const cleanup = () => {
+          overlay.hidden = true;
+          overlay.style.display = 'none';
+          overlay.removeEventListener('click', handleOverlayClick);
+          acceptButton.removeEventListener('click', handleAccept);
+          document.removeEventListener('keydown', handleKeydown, true);
+          if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+            previouslyFocused.focus();
+          }
+        };
+
+        const settle = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve();
+        };
+
+        const handleAccept = () => settle();
+        const handleOverlayClick = (event) => {
+          if (event.target === overlay) {
+            settle();
+          }
+        };
+        const handleKeydown = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            settle();
+            return;
+          }
+          if (event.key === 'Tab') {
+            event.preventDefault();
+            acceptButton.focus();
+          }
+          if ((event.key === 'Enter' || event.key === ' ') && document.activeElement === acceptButton) {
+            event.preventDefault();
+            settle();
+          }
+        };
+
+        overlay.hidden = false;
+        overlay.style.display = 'flex';
+        overlay.scrollTop = 0;
+
+        overlay.addEventListener('click', handleOverlayClick);
+        acceptButton.addEventListener('click', handleAccept);
+        document.addEventListener('keydown', handleKeydown, true);
+
+        requestAnimationFrame(() => {
+          acceptButton.focus();
+        });
+      });
+    }
+
+    function formatUploadSuccessMessage(count) {
+      if (typeof count === 'number' && !Number.isNaN(count)) {
+        const unit = count === 1 ? 'registro' : 'registros';
+        return `Se han cargado correctamente ${count} ${unit}.`;
+      }
+      return 'Archivo procesado correctamente.';
+    }
+
+    return {
+      reloadPlantillas: () => fetchPlantillas(true),
+      triggerUpload: (key) => {
+        const target = horasUploads.find(item => item && item.serverFunction === key);
+        if (target && target.button) {
+          target.button.click();
+        }
+      }
+    };
+  });
+</script>

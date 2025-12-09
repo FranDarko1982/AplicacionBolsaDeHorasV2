@@ -1,0 +1,81 @@
+<script>
+  registerBolsaModule('calendario', (ctx = {}) => {
+    const navButtons = ctx.navButtons || [];
+    const sections = ctx.sections || [];
+    let activeCalendarMode = typeof ctx.getActiveCalendarMode === 'function'
+      ? ctx.getActiveCalendarMode() || 'trabajar'
+      : 'trabajar';
+
+    function setCalendarMode(mode) {
+      activeCalendarMode = mode === 'librar' ? 'librar' : 'trabajar';
+      if (typeof ctx.setActiveCalendarMode === 'function') {
+        ctx.setActiveCalendarMode(activeCalendarMode);
+      }
+    }
+
+    function syncCalendarNav(mode, { updateSection = true, updateOtherButtons = true } = {}) {
+      const normalized = mode === 'librar' ? 'librar' : 'trabajar';
+      setCalendarMode(normalized);
+
+      navButtons.forEach(btn => {
+        if (btn.dataset.target === 'calendario') {
+          btn.classList.toggle('active', btn.dataset.calendarMode === normalized);
+        } else if (updateOtherButtons) {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (updateSection) {
+        sections.forEach(section => {
+          section.classList.toggle('is-active', section.dataset.section === 'calendario');
+        });
+      }
+    }
+
+    function showCalendar(mode, { skipNavUpdate = false } = {}) {
+      const normalized = mode === 'librar' ? 'librar' : 'trabajar';
+      if (!skipNavUpdate) {
+        syncCalendarNav(normalized, { updateSection: true, updateOtherButtons: true });
+      }
+
+      try {
+        if (normalized === 'librar') {
+          if (typeof mostrarCalendarioLibrar === 'function') {
+            mostrarCalendarioLibrar({ skipNavUpdate: true });
+          }
+          setTimeout(() => {
+            if (typeof calendarLibrar !== 'undefined' && calendarLibrar) {
+              calendarLibrar.updateSize();
+            }
+          }, 120);
+        } else {
+          if (typeof volverCalendario === 'function') {
+            volverCalendario({ skipNavUpdate: true });
+          }
+          setTimeout(() => {
+            if (typeof calendar !== 'undefined' && calendar) {
+              calendar.updateSize();
+            }
+          }, 120);
+        }
+      } catch (err) {
+        console.log('No se pudo actualizar el calendario:', err);
+      }
+    }
+
+    function handleSectionActivated(payload) {
+      if (!payload || payload.target !== 'calendario') return;
+      const mode = payload.calendarMode || activeCalendarMode || 'trabajar';
+      const skipNavUpdate = Boolean(payload.skipNavUpdate);
+      showCalendar(mode, { skipNavUpdate });
+    }
+
+    window.syncCalendarNav = function(mode, options) {
+      syncCalendarNav(mode, options);
+    };
+
+    return {
+      onSectionActivated: handleSectionActivated
+    };
+  });
+</script>

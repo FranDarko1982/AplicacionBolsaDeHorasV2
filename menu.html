@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bienvenido/a a la Bolsa de Horas</title>
+  <?!= include('styles'); ?>
+</head>
+<body class="menu-page">
+  <div class="menu-container">
+    <div class="menu-logo">
+      <img src="https://seleccion.unisono.es/imagenes/logo_color.png" alt="Logo Intelcia">
+    </div>
+    <h2>Condiciones legales</h2>
+    <div id="legalBox" class="legal-box">
+      <strong>Texto legal:</strong>
+      <p>Al realizar una solicitud de horas a través de esta aplicación, el empleado declara conocer y aceptar las siguientes condiciones:</p>
+
+      <p><strong>1. Límite de horas de trabajo por día</strong><br>
+      No se permitirá realizar más de <strong>12 horas de trabajo efectivo en un mismo día</strong>. Este cómputo incluye:</p>
+      <ul>
+        <li>La jornada ordinaria del empleado.</li>
+        <li>Las horas solicitadas como <strong>TRABAJAR</strong>, ya sea para compensarlas mediante <strong>libranza</strong> o marcarlas como <strong>REMUNERADAS</strong>.</li>
+      </ul>
+      <p>Si la suma de horas supera este límite, la solicitud será rechazada.</p>
+
+      <p><strong>2. Descanso mínimo entre tramos de trabajo</strong><br>
+      Debe respetarse un <strong>mínimo de 12 horas de descanso</strong> entre el final del último tramo trabajado y el inicio de uno nuevo. Las reservas que no cumplan este requisito no podrán registrarse.</p>
+
+      <p><strong>3. Naturaleza de las horas solicitadas</strong><br>
+      Las horas registradas como <strong>TRABAJAR</strong> constituyen trabajo efectivo. La opción <strong>REMUNERADA</strong> únicamente indica que esas horas serán abonadas en lugar de compensarse con horas de libranza, pero <strong>no modifica los límites laborales de trabajo ni descanso</strong>.</p>
+
+      <p><strong>4. Jornadas completas y parciales</strong><br>
+      La aplicación clasifica automáticamente las horas solicitadas según la jornada del empleado:</p>
+      <ul>
+        <li><strong>Jornada completa (39h semanales):</strong> solo se registrarán horas <strong>EXTRAS</strong>.</li>
+        <li><strong>Jornada parcial (&lt;39h semanales):</strong> solo se registrarán horas <strong>COMPLEMENTARIAS</strong>.</li>
+      </ul>
+      <p>Esta clasificación se realiza internamente y no requiere acción por parte del usuario.</p>
+
+      <p><strong>5. Límite anual de horas extras</strong><br>
+      Los empleados con jornada completa no podrán superar el máximo legal de <strong>80 horas extras por año natural</strong>. Cualquier solicitud que exceda este límite será rechazada.</p>
+
+      <p><strong>6. Límite semanal de horas complementarias</strong><br>
+      Los empleados con jornada parcial tienen un límite semanal de horas complementarias, determinado por su contrato. Cuando la suma semanal supere dicho límite, la aplicación bloqueará la solicitud.</p>
+    </div>
+
+    <div class="legal-acceptance">
+      <label class="legal-checkbox">
+        <input type="checkbox" id="legalCheckbox" aria-label="Aceptar texto legal" disabled>
+        <span>He leído y entendido el texto y la política de la bolsa de horas.</span>
+      </label>
+      <div id="legalError" class="legal-error" role="alert" aria-live="polite"></div>
+      <button id="aceptarBtn" class="menu-btn" onclick="aceptarTerminos()" disabled>
+        Aceptar y continuar
+      </button>
+    </div>
+  </div>
+  <script>
+    const legalBox = document.getElementById('legalBox');
+    const checkbox = document.getElementById('legalCheckbox');
+    const aceptarBtn = document.getElementById('aceptarBtn');
+    const errorBox = document.getElementById('legalError');
+    let isSubmitting = false;
+
+    function checkScrollCompletion() {
+      if (!legalBox || !checkbox || !checkbox.disabled) return;
+      const reachedBottom = legalBox.scrollTop + legalBox.clientHeight >= legalBox.scrollHeight - 4;
+      if (reachedBottom) {
+        checkbox.disabled = false;
+      }
+    }
+
+    if (legalBox) {
+      legalBox.addEventListener('scroll', checkScrollCompletion);
+      // Por si el contenido no requiere scroll, habilitamos directamente.
+      checkScrollCompletion();
+    }
+
+    checkbox.addEventListener('change', function () {
+      if (isSubmitting) return;
+      aceptarBtn.disabled = !checkbox.checked;
+    });
+
+    function aceptarTerminos() {
+      if (!checkbox.checked || isSubmitting) return;
+      isSubmitting = true;
+      errorBox.textContent = '';
+      aceptarBtn.disabled = true;
+      aceptarBtn.textContent = 'Guardando...';
+
+      google.script.run
+        .withSuccessHandler(function(html){
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .withFailureHandler(function(error) {
+          const message = (error && error.message) ? error.message : 'No se pudo registrar tu aceptación. Inténtalo de nuevo.';
+          errorBox.textContent = message;
+          isSubmitting = false;
+          aceptarBtn.textContent = 'Aceptar y continuar';
+          aceptarBtn.disabled = !checkbox.checked;
+        })
+        .acceptLegalTermsAndGetIndex();
+    }
+  </script>
+</body>
+</html>
+<!-- Cambio de prueba hecho desde VS Code -->

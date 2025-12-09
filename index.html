@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>Bolsa de horas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <?!= include('styles'); ?>
+  </head>
+  <body class="app-body app-body--pending-access">
+    <div id="appUnauthorizedScreen" class="app-unauthorized-screen" role="alert" hidden aria-hidden="true">
+      <div class="app-unauthorized-card">
+        <div class="app-unauthorized-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="13" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <div class="app-unauthorized-content">
+          <h1>No tienes permisos para acceder a esta aplicación.</h1>
+          <p id="appUnauthorizedMessage">
+            Contacta con tu responsable o con el equipo de soporte para solicitar acceso.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="app-layout">
+      <aside class="app-sidebar">
+        <div class="sidebar-brand" style="background: none; box-shadow: none;">
+          <img src="https://myplanner.unisono.es/imagenes/logo_peq.png" alt="Logo" style="width: 100%; height: auto; border-radius: 18px;">
+        </div>
+        <nav class="sidebar-nav">
+          <button class="sidebar-item active" data-target="inicio">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9.5 12 3l9 6.5" />
+                <path d="M5 10v10h14V10" />
+                <path d="M9 21V13h6v8" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Inicio</span>
+          </button>
+          <button id="navTrabajar" class="sidebar-item sidebar-item--trabajar" data-target="calendario" data-calendar-mode="trabajar">
+            <span class="sidebar-icon sidebar-icon--trabajar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M3 11h18" />
+                <path d="M8 15h.01" />
+                <path d="M12 15h.01" />
+                <path d="M16 15h.01" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Trabajar</span>
+          </button>
+          <button id="navLibrar" class="sidebar-item sidebar-item--librar" data-target="calendario" data-calendar-mode="librar">
+            <span class="sidebar-icon sidebar-icon--librar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M3 11h18" />
+                <path d="M8 15h.01" />
+                <path d="M12 15h.01" />
+                <path d="M16 15h.01" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Librar</span>
+          </button>
+          <button class="sidebar-item sidebar-item--solicitudes" data-target="mis-reservas">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4h14" />
+                <path d="M5 8h14" />
+                <path d="M5 12h14" />
+                <path d="M5 16h9" />
+                <path d="M5 20h6" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Mis solicitudes</span>
+          </button>
+          <button class="sidebar-item" data-target="reportes">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19V9" />
+                <path d="M10 19V5" />
+                <path d="M16 19V12" />
+                <path d="M20 21H4" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Reportes</span>
+          </button>
+          <button class="sidebar-item" data-target="ayuda">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21a9 9 0 1 0-9-9" />
+                <path d="M12 17v.01" />
+                <path d="M11 9.5a2 2 0 1 1 2.8 1.8 2 2 0 0 0-1.2 1.84V13" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Ayuda</span>
+          </button>
+          <button class="sidebar-item sidebar-item--panel" data-target="panel-control">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="feather feather-upload">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <span class="sidebar-label">Cargar Datos</span>
+          </button>
+          <button class="sidebar-item sidebar-item--admin-panel" data-target="panel-admin">
+            <span class="sidebar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1 1 0 0 1 .2 1.1l-1.2 2.2a1 1 0 0 1-1 .5l-2.6-.4a5 5 0 0 1-1.6.9l-.7 2.5a1 1 0 0 1-1 .7h-2.4a1 1 0 0 1-.9-.7l-.7-2.5a5 5 0 0 1-1.6-.9l-2.6.4a1 1 0 0 1-1-.5L4.4 16a1 1 0 0 1 .2-1.1L5.4 13a5 5 0 0 1 0-2L4.6 9a1 1 0 0 1-.2-1.1L5.6 5.7a1 1 0 0 1 1-.5l2.6.4a5 5 0 0 1 1.6-.9l.7-2.5a1 1 0 0 1 1-.7h2.4a1 1 0 0 1 1 .7l.7 2.5a5 5 0 0 1 1.6.9l2.6-.4a1 1 0 0 1 1 .5L19.6 8a1 1 0 0 1-.2 1.1l-.8 2a5 5 0 0 1 0 2z" />
+              </svg>
+            </span>
+            <span class="sidebar-label">Panel de control</span>
+          </button>
+        </nav>
+        <div id="sidebarRoleBadge" class="sidebar-role" aria-live="polite">USUARIO</div>
+      </aside>
+
+      <main class="app-main">
+        <div class="app-hero">
+          <div class="hero-card">
+            <div class="hero-brand">
+              <img class="hero-logo" src="https://seleccion.unisono.es/imagenes/logo_color.png" alt="Logo Intelcia">
+              <div class="hero-text">
+                <h1 id="mainTitle" class="hero-title">Bolsa de horas</h1>
+                <p class="hero-description">Consulta la disponibilidad de horas y gestiona tus solicitudes de un vistazo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content">
+          <?!= include('dashboard_view'); ?>
+          <?!= include('panel-control'); ?>
+          <?!= include('panel-admin'); ?>
+          <?!= include('calendario'); ?>
+          <?!= include('mis-solicitudes'); ?>
+          <?!= include('reportes'); ?>
+          <?!= include('ayuda'); ?>
+        </div>
+      </main>
+    </div>
+
+    <?!= include('scripts-core'); ?>
+    <?!= include('scripts-dashboard'); ?>
+    <?!= include('scripts-calendario'); ?>
+    <?!= include('scripts-admin'); ?>
+    <?!= include('scripts-mis-solicitudes'); ?>
+    <?!= include('scripts-panel-control'); ?>
+  
+  </body>
+</html>

@@ -1,0 +1,369 @@
+<script>
+  registerBolsaModule('dashboard', (ctx = {}) => {
+    const dashboardElement = document.querySelector('.dashboard');
+    const dashboardLoadingIndicator = document.getElementById('dashboardLoading');
+    const fallbackDashboardData = ctx.fallbackDashboardData || {
+      role: 'usuario',
+      campania: '',
+      campanias: [],
+      usuarioNombre: 'Fran',
+      lastUpdated: new Date().toLocaleDateString('es-ES'),
+      metrics: {
+        totalSolicitudes: 12,
+        proximasSolicitudes: 2,
+        totalHorasTrabajar: 6,
+        totalHorasLibrar: 8,
+        saldo: 2,
+        horasComplementariasPendientes: 3,
+        horasComplementariasAceptadas: 1,
+        horasComplementariasTotal: 4
+      },
+      proximasSolicitudes: [
+        {
+          campania: 'Barcelona',
+          tipo: 'Trabajar',
+          fecha: '04/10/2025',
+          horario: '08:00-16:30'
+        },
+        {
+          campania: 'People',
+          tipo: 'Librar',
+          fecha: '06/10/2025 - 10/10/2025',
+          horario: '09:00-17:00'
+        }
+      ],
+      chart: {
+        labels: ['May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct'],
+        values: [0, 0, 0, 4, 5, 6]
+      }
+    };
+
+    let dashboardLoaded = Boolean(ctx.isDashboardLoaded && ctx.isDashboardLoaded());
+    let solicitudesChartInstance = null;
+
+    function setDashboardLoadingState(isLoading) {
+      if (dashboardLoadingIndicator) {
+        dashboardLoadingIndicator.hidden = !isLoading;
+        dashboardLoadingIndicator.style.display = isLoading ? 'flex' : 'none';
+        dashboardLoadingIndicator.setAttribute('aria-hidden', isLoading ? 'false' : 'true');
+      }
+      if (dashboardElement) {
+        dashboardElement.classList.toggle('is-loading', isLoading);
+        dashboardElement.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+      }
+    }
+
+    function updateMetricHelpers(role) {
+      const normalizedRole = (typeof role === 'string' ? role : '').toLowerCase();
+      const helperTextsByRole = {
+        admin: {
+          'total-solicitudes': 'todas las solicitudes',
+          proximas: 'solicitudes futuras (todas)',
+          'horas-trabajar': 'acumuladas (global)',
+          'horas-librar': 'acumuladas (global)',
+          saldo: 'librar – trabajar (global)'
+        },
+        gestor: {
+          'total-solicitudes': 'solicitudes de tu campaña',
+          proximas: 'solicitudes futuras (campaña)',
+          'horas-trabajar': 'acumuladas (campaña)',
+          'horas-librar': 'acumuladas (campaña)',
+          saldo: 'librar – trabajar (campaña)'
+        },
+        usuario: {
+          'total-solicitudes': 'todas tus solicitudes',
+          proximas: 'solicitudes futuras',
+          'horas-trabajar': 'acumuladas',
+          'horas-librar': 'acumuladas',
+          saldo: 'librar – trabajar'
+        }
+      };
+
+      const helperTexts = helperTextsByRole[normalizedRole] || helperTextsByRole.usuario;
+
+      Object.entries(helperTexts).forEach(([metric, text]) => {
+        const helper = document.querySelector(`[data-metric="${metric}"] .metric-helper`);
+        if (helper) {
+          helper.textContent = text;
+        }
+      });
+    }
+
+    function loadInicioDashboard() {
+      setDashboardLoadingState(true);
+      const onSuccess = (payload) => {
+        const data = (payload && typeof payload === 'object') ? payload : fallbackDashboardData;
+        renderInicioDashboard(data);
+      };
+      const onFailure = (error) => {
+        if (typeof logServerError === 'function') {
+          logServerError('getInicioDashboardData', error, null);
+        }
+        const message = error && error.message ? String(error.message) : '';
+        const normalizedMessage = message.toLowerCase();
+        if (normalizedMessage.includes('no tienes permisos')) {
+          dashboardLoaded = true;
+          setDashboardLoadingState(false);
+          if (typeof ctx.updateAuthorizationNotice === 'function') {
+            ctx.updateAuthorizationNotice({ visible: true, message, force: true });
+          }
+          return;
+        }
+        renderInicioDashboard(fallbackDashboardData);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .getInicioDashboardData();
+      } else {
+        onSuccess(fallbackDashboardData);
+      }
+    }
+
+    function renderInicioDashboard(data) {
+      dashboardLoaded = true;
+      setDashboardLoadingState(false);
+
+      const currentContext = typeof ctx.getAccessContext === 'function'
+        ? ctx.getAccessContext()
+        : {};
+      const normalizedRole = data && typeof data.role === 'string'
+        ? data.role
+        : currentContext.role;
+      const nextContext = { role: normalizedRole };
+      if (data && typeof data.email === 'string') {
+        nextContext.email = data.email;
+      }
+      if (data && typeof data.campania === 'string') {
+        nextContext.campania = data.campania;
+      }
+      if (data && Array.isArray(data.campanias)) {
+        nextContext.campanias = data.campanias;
+      }
+      if (data && typeof data.authorized === 'boolean') {
+        nextContext.authorized = data.authorized;
+      }
+
+      if (typeof ctx.setAccessContextReady === 'function') {
+        ctx.setAccessContextReady(true);
+      }
+      if (typeof ctx.setAccessContext === 'function') {
+        ctx.setAccessContext(nextContext);
+      }
+
+      const metrics = data.metrics || {};
+      setMetricValue('metricTotalSolicitudes', metrics.totalSolicitudes);
+      setMetricValue('metricHorasTrabajar', metrics.totalHorasTrabajar);
+      setMetricValue('metricHorasLibrar', metrics.totalHorasLibrar);
+      setMetricValue('metricHorasComplementariasPendientes', metrics.horasComplementariasPendientes);
+      setMetricValue('metricHorasComplementariasAceptadas', metrics.horasComplementariasAceptadas);
+      setMetricValue('metricHorasComplementariasTotal', metrics.horasComplementariasTotal);
+      setMetricValue('metricSaldo', metrics.saldo, { showSign: true });
+
+      const welcome = document.getElementById('dashboardWelcomeTitle');
+      const nombre = data.usuarioNombre ? String(data.usuarioNombre).trim() : '';
+      if (welcome) {
+        welcome.textContent = nombre ? `Bienvenido, ${nombre}!` : 'Bienvenido/a';
+      }
+
+      const meta = document.getElementById('dashboardMeta');
+      const lastUpdated = document.getElementById('dashboardLastUpdated');
+      if (meta && lastUpdated) {
+        if (data.lastUpdated) {
+          meta.hidden = false;
+          lastUpdated.textContent = data.lastUpdated;
+        } else {
+          meta.hidden = true;
+        }
+      }
+
+      renderSolicitudesTable(Array.isArray(data.proximasSolicitudes) ? data.proximasSolicitudes : []);
+      renderSolicitudesChart(data.chart);
+      updateMetricHelpers(nextContext.role);
+    }
+
+    function setMetricValue(elementId, value, options = {}) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = formatNumber(value, options);
+    }
+
+    function formatNumber(value, { showSign = false } = {}) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) {
+        return '0';
+      }
+      const formatted = num.toLocaleString('es-ES', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+      if (showSign && num > 0) {
+        return `+${formatted}`;
+      }
+      return formatted;
+    }
+
+    function renderSolicitudesTable(solicitudes) {
+      const tbody = document.getElementById('dashboardUpcomingBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!solicitudes.length) {
+        const row = document.createElement('tr');
+        row.className = 'table-placeholder';
+        const cell = document.createElement('td');
+        cell.colSpan = 5;
+        cell.textContent = 'No hay solicitudes próximas.';
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      const normalizeFecha = (valor) => {
+        if (!valor && valor !== 0) return '';
+        if (valor instanceof Date) {
+          return valor.toLocaleDateString('es-ES');
+        }
+        return String(valor).trim();
+      };
+
+      solicitudes.slice(0, 5).forEach(solicitud => {
+        const row = document.createElement('tr');
+        const fechaValor = (() => {
+          const fechaDirecta = solicitud && solicitud.fecha != null ? normalizeFecha(solicitud.fecha) : '';
+          if (fechaDirecta) return fechaDirecta;
+          const inicio = solicitud && solicitud.fechaInicio != null ? normalizeFecha(solicitud.fechaInicio) : '';
+          const fin = solicitud && solicitud.fechaFin != null ? normalizeFecha(solicitud.fechaFin) : '';
+          if (inicio && fin && inicio !== fin) {
+            return `${inicio} - ${fin}`;
+          }
+          return inicio || fin;
+        })();
+
+        const rowData = {
+          campania: solicitud && (solicitud.campania || solicitud.sala),
+          numeroEmpleado: solicitud && solicitud.numeroEmpleado,
+          tipo: solicitud && solicitud.tipo,
+          fecha: fechaValor,
+          horario: solicitud && (solicitud.horario || solicitud.franja || solicitud.horas)
+        };
+
+        ['campania', 'numeroEmpleado', 'tipo', 'fecha', 'horario'].forEach(key => {
+          const cell = document.createElement('td');
+          const valor = rowData[key] != null ? String(rowData[key]).trim() : '';
+          cell.textContent = valor || '—';
+          if (key === 'fecha') {
+            cell.classList.add('table-cell-date');
+          }
+          row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderSolicitudesChart(chartData) {
+      const canvas = document.getElementById('dashboardSolicitudesChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      if (!chartData || !Array.isArray(chartData.labels) || !chartData.labels.length) {
+        if (solicitudesChartInstance) {
+          solicitudesChartInstance.destroy();
+          solicitudesChartInstance = null;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (solicitudesChartInstance) {
+        solicitudesChartInstance.destroy();
+      }
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#f062b8');
+      gradient.addColorStop(1, '#bc348b');
+
+      solicitudesChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: chartData.labels,
+          datasets: [
+            {
+              data: chartData.values || [],
+              label: 'Horas solicitadas',
+              backgroundColor: gradient,
+              borderRadius: 14,
+              borderSkipped: false,
+              maxBarThickness: 46
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#7b718c',
+                font: { family: 'Nunito', weight: '600' }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                color: '#7b718c',
+                font: { family: 'Nunito', weight: '600' }
+              },
+              grid: {
+                color: 'rgba(188, 52, 139, 0.12)',
+                drawBorder: false
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2f2a3d',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              displayColors: false,
+              callbacks: {
+                label: context => `Horas solicitadas: ${formatNumber(context.parsed.y)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function handleSectionActivated(payload) {
+      if (payload && payload.target === 'inicio' && !dashboardLoaded) {
+        loadInicioDashboard();
+      }
+    }
+
+    function handleAccessContextChange(context) {
+      const role = context && context.role
+        ? context.role
+        : (typeof ctx.getAccessContext === 'function' ? ctx.getAccessContext().role : '');
+      updateMetricHelpers(role);
+    }
+
+    updateMetricHelpers(
+      typeof ctx.getAccessContext === 'function'
+        ? ctx.getAccessContext().role
+        : 'usuario'
+    );
+
+    return {
+      onSectionActivated: handleSectionActivated,
+      onAccessContextChange: handleAccessContextChange,
+      loadDashboard: loadInicioDashboard
+    };
+  });
+</script>

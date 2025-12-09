@@ -1,0 +1,31 @@
+<script>
+  registerBolsaModule('mis-solicitudes', (ctx = {}) => {
+    const loadMisSolicitudes = ctx.loadMisSolicitudes;
+    const updateActions = ctx.updateMisSolicitudesActionsColumnVisibility;
+    const getAccess = ctx.getAccessContext || (() => window.appAccessContext || {});
+
+    function handleSectionActivated(payload) {
+      if (payload && payload.target === 'mis-reservas' && typeof loadMisSolicitudes === 'function') {
+        loadMisSolicitudes();
+      }
+    }
+
+    function handleAccessContextChange(context) {
+      if (typeof updateActions === 'function') {
+        updateActions(context || getAccess());
+      }
+    }
+
+    handleAccessContextChange(getAccess());
+
+    return {
+      onSectionActivated: handleSectionActivated,
+      onAccessContextChange: handleAccessContextChange,
+      reload: () => {
+        if (typeof loadMisSolicitudes === 'function') {
+          loadMisSolicitudes();
+        }
+      }
+    };
+  });
+</script>

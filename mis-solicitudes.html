@@ -1,0 +1,236 @@
+<section id="section-mis-reservas" class="app-section" data-section="mis-reservas">
+  <section class="panel" aria-labelledby="panelMisSolicitudesTitle">
+    <div class="panel-head">
+      <div>
+        <h3 id="panelMisSolicitudesTitle">Mis solicitudes</h3>
+        <span class="panel-subtitle">Historial completo de solicitudes acumuladas</span>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="table-controls" id="misSolicitudesFilters" aria-label="Filtros de solicitudes">
+        <div class="table-controls-fields">
+          <div class="table-controls-group">
+            <label class="table-control-field">
+              <span>Fecha</span>
+              <input type="date" id="misSolicitudesFecha" name="fecha">
+            </label>
+          </div>
+          <div class="table-controls-group">
+            <label class="table-control-field">
+              <span>Campaña</span>
+              <select id="misSolicitudesCampania" name="campania">
+                <option value="">Todas</option>
+              </select>
+            </label>
+            <label class="table-control-field">
+              <span>Tipo</span>
+              <select id="misSolicitudesTipo" name="tipo">
+                <option value="">Todos</option>
+                <option value="Trabajar">Trabajar</option>
+                <option value="Librar">Librar</option>
+                <option value="Extra">Extra</option>
+                <option value="Extra aceptada">Extra aceptada</option>
+                <option value="Extra denegada">Extra denegada</option>
+                <option value="Complementaria">Complementaria</option>
+                <option value="Complementaria aceptada">Complementaria aceptada</option>
+                <option value="Complementaria denegada">Complementaria denegada</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-controls-group">
+            <label class="table-control-field">
+              <span>Estado</span>
+              <select id="misSolicitudesEstado" name="estadoSolicitud">
+                <option value="">Todos</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-controls-group" id="misSolicitudesCorreoGroup" hidden>
+            <label class="table-control-field">
+              <span>Correo</span>
+              <input type="text" id="misSolicitudesCorreo" name="correo" placeholder="usuario@dominio.com" autocomplete="off">
+            </label>
+          </div>
+          <div class="table-controls-group">
+            <label class="table-control-field">
+              <span>Nº empleado</span>
+              <input type="text" id="misSolicitudesEmpleado" name="numeroEmpleado" placeholder="E00000000" autocomplete="off">
+            </label>
+          </div>
+          <div class="table-controls-group">
+            <label class="table-control-field">
+              <span>ID de reserva</span>
+              <input type="text" id="misSolicitudesId" name="reservaId" placeholder="BH00000000" autocomplete="off">
+            </label>
+          </div>
+        </div>
+        <div class="table-controls-actions">
+          <button type="button" id="downloadMisSolicitudesCsv" class="btn btn-secondary" disabled>Descargar CSV</button>
+          <button type="button" id="misSolicitudesFiltersReset" class="btn btn-ghost">Limpiar filtros</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="dashboard-table" id="misSolicitudesTable">
+          <thead>
+            <tr>
+              <th data-sort-key="reservaId" class="table-sortable" role="button" tabindex="0">ID reserva</th>
+              <th data-sort-key="campania" class="table-sortable" role="button" tabindex="0">Campaña</th>
+              <th data-sort-key="correo" class="table-sortable" role="button" tabindex="0">Correo</th>
+              <th data-sort-key="numeroEmpleado" class="table-sortable" role="button" tabindex="0">Nº empleado</th>
+              <th data-sort-key="fecha" class="table-sortable" role="button" tabindex="0">Fecha</th>
+              <th data-sort-key="franja" class="table-sortable" role="button" tabindex="0">Franja</th>
+              <th data-sort-key="contrato" class="table-sortable" role="button" tabindex="0">Contrato</th>
+              <th data-sort-key="tipo" class="table-sortable" role="button" tabindex="0">Tipo</th>
+              <th data-sort-key="estadoSolicitud" class="table-sortable" role="button" tabindex="0">Estado solicitud</th>
+              <th id="misSolicitudesHeaderAcciones">Acciones</th>
+              <th class="table-header-checkbox"><input type="checkbox" id="selectAllCheckbox" aria-label="Seleccionar todo"></th>
+            </tr>
+          </thead>
+          <tbody id="misSolicitudesBody">
+            <tr class="table-placeholder">
+              <td colspan="11">Cargando solicitudes…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer-actions">
+        <button type="button" id="deleteSelectedButton" class="btn btn-danger" disabled>Eliminar</button>
+      </div>
+
+      <div class="table-pagination" id="misSolicitudesPagination" hidden>
+        <button type="button" class="table-pagination-button" id="misSolicitudesPrev" aria-label="Página anterior">Anterior</button>
+        <span class="table-pagination-info" id="misSolicitudesPaginationInfo">Página 1 de 1</span>
+        <button type="button" class="table-pagination-button" id="misSolicitudesNext" aria-label="Página siguiente">Siguiente</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<div id="deleteMultipleConfirmOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="deleteMultipleConfirmModal" class="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="deleteMultipleConfirmTitle">
+    <div class="modal-confirm-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M9 3h6l1 1h5v2H3V4h5l1-1zm-3 6h12l-1.1 11.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 9zm3 2v9h2v-9H9zm4 0v9h2v-9h-2z"/>
+      </svg>
+    </div>
+    <h3 id="deleteMultipleConfirmTitle" class="modal-confirm-title">Eliminar solicitudes</h3>
+    <p id="deleteMultipleConfirmMessage" class="modal-confirm-message">¿Seguro que quieres eliminar X registros?</p>
+    <div class="modal-confirm-actions">
+      <button type="button" id="deleteMultipleConfirmCancel" class="btn btn-secondary">Cancelar</button>
+      <button type="button" id="deleteMultipleConfirmAccept" class="btn btn-danger">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteMultipleSuccessOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="deleteMultipleSuccessModal" class="modal-confirm modal-confirm--success" role="alertdialog" aria-modal="true" aria-labelledby="deleteMultipleSuccessTitle">
+    <div class="modal-confirm-icon modal-confirm-icon--success" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M9 16.2 4.8 12l1.4-1.4L9 13.4l8.8-8.8L19.2 6z"/>
+      </svg>
+    </div>
+    <h3 id="deleteMultipleSuccessTitle" class="modal-confirm-title">Solicitudes eliminadas</h3>
+    <p id="deleteMultipleSuccessMessage" class="modal-confirm-message">Se han eliminado correctamente X registros.</p>
+    <div class="modal-confirm-actions modal-confirm-actions--single">
+      <button type="button" id="deleteMultipleSuccessAccept" class="btn btn-primary">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div id="tramitarSolicitudOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="tramitarSolicitudModal" class="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="tramitarSolicitudTitle">
+    <div class="modal-confirm-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 5v5l4 2-.8 1.6L11 13V7z"/>
+      </svg>
+    </div>
+    <h3 id="tramitarSolicitudTitle" class="modal-confirm-title">Tramitar solicitud</h3>
+    <p id="tramitarSolicitudMessage" class="modal-confirm-message">Selecciona una acción para esta solicitud de cobro.</p>
+    <div class="modal-confirm-actions">
+      <button type="button" id="tramitarSolicitudAceptar" class="btn btn-primary">Aceptar</button>
+      <button type="button" id="tramitarSolicitudDenegar" class="btn btn-danger">Denegar</button>
+      <button type="button" id="tramitarSolicitudCancelar" class="btn btn-secondary">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="editSolicitudOverlay" class="modal-overlay" hidden>
+  <div id="editSolicitudModal" role="dialog" aria-modal="true" aria-labelledby="editSolicitudTitle">
+    <button type="button" id="editSolicitudClose" class="modal-close" aria-label="Cerrar">×</button>
+    <div class="modal-header">
+      <h3 id="editSolicitudTitle">Editar solicitud</h3>
+      <button type="button" id="editSolicitudDelete" class="modal-icon-button" aria-label="Eliminar solicitud" hidden>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" focusable="false" role="img">
+          <path fill="currentColor" d="M9 3h6l1 1h5v2H3V4h5l1-1zm-3 6h12l-1.1 11.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 9zm3 2v9h2v-9H9zm4 0v9h2v-9h-2z"/>
+        </svg>
+      </button>
+    </div>
+    <p id="editSolicitudSubtitle">Actualiza los datos de la solicitud seleccionada y guarda los cambios.</p>
+    <form id="editSolicitudForm" autocomplete="off">
+      <input type="hidden" name="key" id="editSolicitudKey">
+      <div class="modal-form-grid">
+        <label class="modal-form-field">
+          <span>Tipo</span>
+          <input type="text" id="editSolicitudTipo" name="tipo" readonly>
+        </label>
+        <label class="modal-form-field">
+          <span>Correo</span>
+          <input type="email" id="editSolicitudCorreo" name="correo" readonly>
+        </label>
+        <label class="modal-form-field">
+          <span>Campaña</span>
+          <input type="text" id="editSolicitudCampania" name="campania" required>
+        </label>
+        <label class="modal-form-field">
+          <span>Fecha</span>
+          <input type="date" id="editSolicitudFecha" name="fecha" required>
+        </label>
+        <label class="modal-form-field">
+          <span>Hora de inicio</span>
+          <input type="time" id="editSolicitudHoraInicio" name="horaInicio" required>
+        </label>
+        <label class="modal-form-field">
+          <span>Total de horas</span>
+          <input type="number" id="editSolicitudHoras" name="horas" min="0.5" step="0.5" required>
+        </label>
+      </div>
+      <div id="editSolicitudError" role="alert" hidden></div>
+      <div class="modal-actions">
+        <button type="submit" id="editSolicitudSave" class="btn btn-primary">Guardar cambios</button>
+        <button type="button" id="editSolicitudCancel" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="deleteSolicitudConfirmOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="deleteSolicitudConfirmModal" class="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="deleteSolicitudConfirmTitle">
+    <div class="modal-confirm-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M9 3h6l1 1h5v2H3V4h5l1-1zm-3 6h12l-1.1 11.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8L6 9zm3 2v9h2v-9H9zm4 0v9h2v-9h-2z"/>
+      </svg>
+    </div>
+    <h3 id="deleteSolicitudConfirmTitle" class="modal-confirm-title">Eliminar solicitud</h3>
+    <p id="deleteSolicitudConfirmMessage" class="modal-confirm-message">¿Seguro que quieres eliminar esta solicitud?</p>
+    <div class="modal-confirm-actions">
+      <button type="button" id="deleteSolicitudConfirmCancel" class="btn btn-secondary">Cancelar</button>
+      <button type="button" id="deleteSolicitudConfirmAccept" class="btn btn-danger">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteSolicitudSuccessOverlay" class="modal-overlay modal-overlay--stacked" hidden>
+  <div id="deleteSolicitudSuccessModal" class="modal-confirm modal-confirm--success" role="alertdialog" aria-modal="true" aria-labelledby="deleteSolicitudSuccessTitle">
+    <div class="modal-confirm-icon modal-confirm-icon--success" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" focusable="false" role="img">
+        <path fill="currentColor" d="M9 16.2 4.8 12l1.4-1.4L9 13.4l8.8-8.8L19.2 6z"/>
+      </svg>
+    </div>
+    <h3 id="deleteSolicitudSuccessTitle" class="modal-confirm-title">Solicitud eliminada</h3>
+    <p id="deleteSolicitudSuccessMessage" class="modal-confirm-message">La solicitud se eliminó correctamente.</p>
+    <div class="modal-confirm-actions modal-confirm-actions--single">
+      <button type="button" id="deleteSolicitudSuccessAccept" class="btn btn-primary">Aceptar</button>
+    </div>
+  </div>
+</div>
